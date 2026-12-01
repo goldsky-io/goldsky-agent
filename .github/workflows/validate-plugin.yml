@@ -74,7 +74,7 @@ jobs:
           # listing with a broken image and nothing else catches it.
           logo=$(jq -r '.logo // empty' .cursor-plugin/plugin.json)
           [ -n "$logo" ] || { echo "::error::.cursor-plugin/plugin.json has no logo"; exit 1; }
-          case "$logo" in http://*|https://*) echo "Remote logo: $logo"; exit 0;; esac
+          case "$logo" in http:*|https:*) echo "Remote logo: $logo"; exit 0;; esac
           [ -f "$logo" ] || { echo "::error::logo '$logo' does not exist at the repo root"; exit 1; }
           python3 - "$logo" <<'PY'
           import re, struct, sys, xml.etree.ElementTree as ET

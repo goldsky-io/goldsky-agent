@@ -131,13 +131,11 @@ Returns JSON with a `standard` array of every network Edge serves. Each entry ha
 - `state` — `OK` when operational
 
 ```bash
-curl -s https://edge.goldsky.com/ -o edge-chains.json
-
 # List all supported chain IDs
-jq '.standard[].id' edge-chains.json
+curl -s https://edge.goldsky.com/ | jq '.standard[].id'
 
 # Find a specific chain
-jq '.standard[] | select(.id=="evm:8453")' edge-chains.json
+curl -s https://edge.goldsky.com/ | jq '.standard[] | select(.id=="evm:8453")'
 ```
 
 Highlights include Ethereum, Arbitrum One, Base, Optimism, Polygon zkEVM, BSC, Avalanche, Berachain, HyperEVM, Monad, Sei, Sonic, Unichain, zkSync, plus their testnets — but the registry above is the source of truth and includes many more.
