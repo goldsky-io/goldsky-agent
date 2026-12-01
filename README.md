@@ -137,6 +137,7 @@ goldsky-agent/
 ├── hooks/               # Optional pre/post deploy automation
 │   ├── optional/              # Opt-in Claude Code and Cursor configs
 │   └── scripts/               # Validation, secret checking
+├── tools/               # Dev tooling: npm package, skill metadata validator
 ├── .claude-plugin/      # Claude Code plugin manifest + self-hosted marketplace
 └── .cursor-plugin/      # Cursor plugin manifest + logo
 ```
@@ -284,13 +285,17 @@ remove any manually registered Goldsky hooks if you want the new default.
 With Node 22, npm 11.10 or newer, Python 3, Bash, and `jq` installed:
 
 ```bash
-npm ci
-npm run validate:skills
-npm test
+npm --prefix tools ci
+npm --prefix tools run validate:skills
+npm --prefix tools test
 ```
 
-`scripts/validate-skills.mjs` checks skill metadata during development and CI;
+`tools/validate-skills.mjs` checks skill metadata during development and CI;
 it is not a runtime hook and remains mandatory in CI.
+
+Dev tooling lives in `tools/`, not the repository root. The root is the
+plugin root, and Claude Code installs npm dependencies at plugin install when
+the root holds a `package.json` and a lockfile.
 
 Tests use a stub CLI and temporary files; they do not deploy resources or use
 Goldsky credentials. Real-host installation and authentication smoke tests are
