@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { validateSkill } from '../scripts/validate-skills.mjs';
+import { validateSkill } from '../tools/validate-skills.mjs';
 
 const skill = description => `---\nname: example\ndescription: ${description}\n---\nBody\n`;
 

@@ -29,24 +29,24 @@ init_hook() {
 }
 
 pipeline_file() {
-  local rest="$COMMAND" token path="" count=0
+  local rest="$COMMAND" arg path="" count=0
   local word='^[[:blank:]]*("[^"$`\\]*"|\x27[^\x27]*\x27|[a-zA-Z0-9_./:=+-]+)($|[[:blank:]]+)'
   word=${word//\\x27/\'}
   local -a args=()
   # Parse only literal, simple commands; never evaluate shell input.
   while [[ "$rest" =~ $word ]]; do
-    token=${BASH_REMATCH[1]}
+    arg=${BASH_REMATCH[1]}
     rest=${rest:${#BASH_REMATCH[0]}}
-    case "$token" in
-      \"*\"|\'*\') token=${token:1:${#token}-2} ;;
+    case "$arg" in
+      \"*\"|\'*\') arg=${arg:1:${#arg}-2} ;;
     esac
-    args+=("$token")
+    args+=("$arg")
   done
   [[ -z "$rest" && ${#args[@]} -ge 4 ]] || return 1
   [[ "${args[0]}" == goldsky && "${args[1]}" == turbo && "${args[2]}" == apply ]] || return 1
-  for token in "${args[@]:3}"; do
-    case "$token" in
-      *.yaml|*.yml) path="$token"; count=$((count + 1)) ;;
+  for arg in "${args[@]:3}"; do
+    case "$arg" in
+      *.yaml|*.yml) path="$arg"; count=$((count + 1)) ;;
     esac
   done
   [[ "$count" == 1 && "$path" != -* ]] || return 1

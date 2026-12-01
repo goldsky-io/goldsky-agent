@@ -14,11 +14,11 @@
 # The skills install and run the local Goldsky CLI, so the package sets
 # requires_local_executor (listed as Desktop only).
 #
-# Usage: npm run build:openai   # writes dist/goldsky-openai-<version>.zip
+# Usage: npm --prefix tools run build:openai   # writes dist/goldsky-openai-<version>.zip
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-version=$(jq -r .version package.json)
+version=$(jq -r .version .claude-plugin/plugin.json)
 out="dist/goldsky-openai-$version.zip"
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT

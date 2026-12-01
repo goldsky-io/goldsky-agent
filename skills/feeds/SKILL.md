@@ -1,6 +1,6 @@
 ---
 name: feeds
-description: "Query Goldsky Feeds over HTTP: one wallet's balances and transfers; metadata and current USD price of up to 100 EVM tokens; Polymarket activity (a wallet's trades), positions, PnL and balances; block headers by number, hash or timestamp; and a chain's head block. Feeds absorbed Edge Data / Data APIs, with the same URLs and keys. Use for wallet holdings, portfolio value, transfer history, deposit checks, token prices or metadata, a wallet's Polymarket trades or positions, which block was at a timestamp, the latest indexed block, edge.goldsky.com/data, a Feeds API key, GOLDSKY_FEEDS_API_KEY, Feeds pricing, or paying per request with x402 instead of a key. Get the key with goldsky feeds key reveal, then call the feeds over HTTP. The CLI login token is not this key. For rows in the user's own database, use /turbo-builder. For a Turbo dataset name, use /datasets. For JSON-RPC, use /edge or /boost."
+description: "Query Goldsky Feeds over HTTP: one wallet's balances and transfers; metadata and current USD price of up to 100 EVM tokens; Polymarket activity (a wallet's trades), positions, PnL and balances; block headers by number, hash or timestamp; and a chain's head block. Feeds absorbed Edge Data / Data APIs, with the same URLs and keys. Use for wallet holdings, portfolio value, transfer history, deposit checks, token prices or metadata, a wallet's Polymarket trades or positions, which block was at a timestamp, the latest indexed block, edge.goldsky.com/data, a Feeds API key, Feeds pricing, or paying per request with x402 instead of a key. Get the key with goldsky feeds key reveal, then call the feeds over HTTP. The CLI login token is not this key. For rows in the user's own database, use /turbo-builder. For a Turbo dataset name, use /datasets. For JSON-RPC, use /edge or /boost."
 ---
 
 # Goldsky Feeds
@@ -38,10 +38,9 @@ A project has one Feeds key, and every feed in the table answers it. Get it with
 
 ```bash
 goldsky feeds key reveal
-export GOLDSKY_FEEDS_API_KEY="$(cat "$HOME/.goldsky/feeds-api-key")"
 ```
 
-`reveal` creates the key if the project has none, otherwise fetches the existing one, and writes it to `~/.goldsky/feeds-api-key` (mode 600). It never prints the key and never rotates it, so it is safe to run again. Do not `cat` that file into the chat, and do not write the key anywhere else.
+`reveal` creates the key if the project has none, otherwise fetches the existing one, and saves it to `~/.goldsky/feeds-api-key` (mode 600). It never prints the key and never rotates it, so it is safe to run again. The examples below write `YOUR_FEEDS_API_KEY` where that key goes. Do not print the key, put it in the chat, or write it anywhere else.
 
 Success prints `Created Feeds API key and saved it to ~/.goldsky/feeds-api-key` or `Saved existing Feeds API key to ~/.goldsky/feeds-api-key`. If it prints the general help instead, the CLI is older than 13.17.0 (an older CLI exits 0 there, so read the output, not the exit code); run `/auth-setup` to install the pinned version. Do not pass `--token`. A 401 means they are not logged in: use `/auth-setup` first. A 403 means the user is not an Editor on the project. A 409 means an Edge endpoint named `feeds` exists and is not the Feeds key; that endpoint has to be deleted first.
 
@@ -49,16 +48,16 @@ Do not rotate the key unless the user asks: rotate revokes the current key immed
 
 Without a shell, the same key is in the dashboard at **Feeds → API keys** (https://app.goldsky.com), and the Goldsky API returns it from `POST /api/v1/feeds/api-key`, creating it if the project has none. That call returns the plaintext key only when it creates the key. Existing Data API keys keep working on every feed and are managed in Feeds → API keys. Any team on a plan, Starter included, can get the Feeds key; a team with no plan is refused. Rate limits are set per plan, and Goldsky support raises them; there is no self-serve setting.
 
-Send the key in the `x-api-key` header. `?key=` and `Authorization: Bearer` are also accepted, but prefer the header so the key does not land in a URL log. A missing key answers 402 with an x402 payment challenge (`PAYMENT-REQUIRED` header), not 401, because the feeds are also offered pay-per-request (see "Pay per request with x402"). A key that is present but wrong is 401. So on a 402, the header did not arrive; check that `GOLDSKY_FEEDS_API_KEY` is set before assuming the key is bad.
+Send the key in the `x-api-key` header. `?key=` and `Authorization: Bearer` are also accepted, but prefer the header so the key does not land in a URL log. A missing key answers 402 with an x402 payment challenge (`PAYMENT-REQUIRED` header), not 401, because the feeds are also offered pay-per-request (see "Pay per request with x402"). A key that is present but wrong is 401. So on a 402, the header did not arrive; check the request before assuming the key is bad.
 
 ## Calls
 
 ```bash
-curl -sS -H "x-api-key: $GOLDSKY_FEEDS_API_KEY" \
+curl -sS -H "x-api-key: YOUR_FEEDS_API_KEY" \
   "https://edge.goldsky.com/data/feeds/wallets/balances?address=0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045"
-curl -sS -H "x-api-key: $GOLDSKY_FEEDS_API_KEY" \
+curl -sS -H "x-api-key: YOUR_FEEDS_API_KEY" \
   "https://edge.goldsky.com/data/feeds/wallets/transfers?address=0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045"
-curl -sS -H "x-api-key: $GOLDSKY_FEEDS_API_KEY" \
+curl -sS -H "x-api-key: YOUR_FEEDS_API_KEY" \
   "https://edge.goldsky.com/data/feeds/tokens?tokens=ethereum:0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48,base:0x0000000000000000000000000000000000000000,base:0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"
 ```
 
@@ -99,16 +98,16 @@ Re-read the OpenAPI spec when a request is rejected. These are query parameters 
 
 ```bash
 # A wallet's Polymarket trades, newest first
-curl -sS -H "x-api-key: $GOLDSKY_FEEDS_API_KEY" \
+curl -sS -H "x-api-key: YOUR_FEEDS_API_KEY" \
   "https://edge.goldsky.com/data/polymarket/activity?address=$WALLET&limit=50"
 # A wallet's Polymarket positions, largest first
-curl -sS -H "x-api-key: $GOLDSKY_FEEDS_API_KEY" \
+curl -sS -H "x-api-key: YOUR_FEEDS_API_KEY" \
   "https://edge.goldsky.com/data/polymarket/positions?address=$WALLET&limit=50"
 # The newest Base block at or before a unix timestamp
-curl -sS -H "x-api-key: $GOLDSKY_FEEDS_API_KEY" \
+curl -sS -H "x-api-key: YOUR_FEEDS_API_KEY" \
   "https://edge.goldsky.com/data/blocks/base?timestamp_lte=1767225600&sort=number_desc&limit=1"
 # Ethereum's head block and how far behind wall-clock it is
-curl -sS -H "x-api-key: $GOLDSKY_FEEDS_API_KEY" \
+curl -sS -H "x-api-key: YOUR_FEEDS_API_KEY" \
   "https://edge.goldsky.com/data/blocks/ethereum/head"
 ```
 

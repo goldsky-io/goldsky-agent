@@ -22,14 +22,21 @@ jobs:
 
       - name: Manifest versions agree
         run: |
-          pkg=$(jq -r .version package.json)
-          for f in .claude-plugin/plugin.json .cursor-plugin/plugin.json; do
+          pkg=$(jq -r .version .claude-plugin/plugin.json)
+          for f in .cursor-plugin/plugin.json gemini-extension.json; do
             v=$(jq -r .version "$f")
-            [ "$v" = "$pkg" ] || { echo "::error::$f is $v, package.json is $pkg"; exit 1; }
+            [ "$v" = "$pkg" ] || { echo "::error::$f is $v, .claude-plugin/plugin.json is $pkg"; exit 1; }
           done
           jq -e --arg pkg "$pkg" 'all(.plugins[]; .version == $pkg)' .claude-plugin/marketplace.json >/dev/null \
             || { echo "::error::marketplace.json has a plugin whose version is not $pkg"; exit 1; }
           echo "All manifests agree at $pkg"
+
+      - name: Plugin root has no package.json or lockfile
+        run: |
+          # Claude Code runs npm ci or bun install at plugin install when the root has both.
+          for f in package.json package-lock.json npm-shrinkwrap.json bun.lock bun.lockb yarn.lock pnpm-lock.yaml; do
+            [ ! -e "$f" ] || { echo "::error::$f is in the plugin root; keep dev tooling in tools/"; exit 1; }
+          done
 
       - name: Cursor manifest has no unknown keys
         run: |
@@ -51,11 +58,11 @@ jobs:
         run: |
           fail=0
           for f in .claude-plugin/plugin.json .cursor-plugin/plugin.json; do
-            for key in skills agents hooks commands rules; do
-              cpath=$(jq -r --arg k "$key" '.[$k] // empty | if type=="string" then . else empty end' "$f")
+            for component in skills agents hooks commands rules; do
+              cpath=$(jq -r --arg c "$component" '.[$c] // empty | if type=="string" then . else empty end' "$f")
               [ -n "$cpath" ] || continue
-              case "$cpath" in /*|*..*) echo "::error::$f: $key path must be relative with no '..': $cpath"; fail=1; continue;; esac
-              [ -e "${cpath%/}" ] || { echo "::error::$f: $key -> $cpath does not exist"; fail=1; }
+              case "$cpath" in /*|*..*) echo "::error::$f: $component path must be relative with no '..': $cpath"; fail=1; continue;; esac
+              [ -e "${cpath%/}" ] || { echo "::error::$f: $component -> $cpath does not exist"; fail=1; }
             done
           done
           exit $fail
@@ -67,7 +74,7 @@ jobs:
           # listing with a broken image and nothing else catches it.
           logo=$(jq -r '.logo // empty' .cursor-plugin/plugin.json)
           [ -n "$logo" ] || { echo "::error::.cursor-plugin/plugin.json has no logo"; exit 1; }
-          case "$logo" in http://*|https://*) echo "Remote logo: $logo"; exit 0;; esac
+          case "${logo%%:*}" in http|https) echo "Remote logo: $logo"; exit 0;; esac
           [ -f "$logo" ] || { echo "::error::logo '$logo' does not exist at the repo root"; exit 1; }
           python3 - "$logo" <<'PY'
           import re, struct, sys, xml.etree.ElementTree as ET
@@ -171,9 +178,9 @@ jobs:
         with:
           node-version: "22"
       - run: npm install --global npm@11.10.0
-      - run: npm ci
-      - run: npm run validate:skills
-      - run: npm test
+      - run: npm --prefix tools ci
+      - run: npm --prefix tools run validate:skills
+      - run: npm --prefix tools test
 
   openai-package:
     runs-on: ubuntu-latest
@@ -183,8 +190,8 @@ jobs:
         with:
           node-version: "22"
       - run: npm install --global npm@11.10.0
-      - run: npm ci
-      - run: npm run build:openai
+      - run: npm --prefix tools ci
+      - run: npm --prefix tools run build:openai
       - name: Package has no hooks, declares only the docs MCP, and fits portal limits
         run: |
           # The OpenAI portal rejects lifecycle hooks, and a With-MCP plugin takes
@@ -198,7 +205,7 @@ jobs:
           done
           jq -e '.mcpServers | keys == ["goldsky-docs"] and .["goldsky-docs"].url == "https://docs.goldsky.com/mcp" and .["goldsky-docs"].type == "streamable-http" and (.["goldsky-docs"].headers // {} | length) == 0' "$root/mcp.json" >/dev/null \
             || { echo "::error::mcp.json must declare only goldsky-docs at https://docs.goldsky.com/mcp with no headers"; exit 1; }
-          jq -e --arg pkg "$(jq -r .version package.json)" '
+          jq -e --arg pkg "$(jq -r .version .claude-plugin/plugin.json)" '
             .version == $pkg
             and .extensions["com.openai"].requires_local_executor == true
             and (.extensions["com.openai"].interface
@@ -212,11 +219,11 @@ jobs:
           for p in $(jq -r '.extensions["com.openai"] | .onboardingSkill, .interface.logo' "$root/plugin.json"); do
             [ -f "$root/$p" ] || { echo "::error::plugin.json references missing $p"; exit 1; }
           done
-          node scripts/validate-skills.mjs "$root/skills"
+          node tools/validate-skills.mjs "$root/skills"
 
   shellcheck:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - run: sudo apt-get update && sudo apt-get install -y shellcheck
-      - run: shellcheck --severity=warning $(find . -name '*.sh' -not -path './node_modules/*')
+      - run: shellcheck --severity=warning $(find . -name '*.sh' -not -path '*/node_modules/*')
