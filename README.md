@@ -247,7 +247,7 @@ in hook diagnostics. See [PRIVACY.md](./PRIVACY.md) for network and data flows.
 From a stable checkout of this repository:
 
 ```bash
-claude --plugin-dir "$PWD" --settings "$(jq --arg root "$PWD" '
+claude --plugin-dir "$(pwd)" --settings "$(jq --arg root "$(pwd)" '
   walk(if type == "string"
     then split("${CLAUDE_PLUGIN_ROOT}") | join($root)
     else . end)
@@ -263,7 +263,7 @@ The settings resolve script paths to this checkout, so keep it available.
 From a stable checkout, print the configuration with absolute script paths:
 
 ```bash
-jq --arg root "$PWD" '
+jq --arg root "$(pwd)" '
   walk(if type == "string"
     then split("${CURSOR_PLUGIN_ROOT}") | join($root)
     else . end)
