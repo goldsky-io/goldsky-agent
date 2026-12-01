@@ -58,11 +58,11 @@ jobs:
         run: |
           fail=0
           for f in .claude-plugin/plugin.json .cursor-plugin/plugin.json; do
-            for key in skills agents hooks commands rules; do
-              cpath=$(jq -r --arg k "$key" '.[$k] // empty | if type=="string" then . else empty end' "$f")
+            for component in skills agents hooks commands rules; do
+              cpath=$(jq -r --arg c "$component" '.[$c] // empty | if type=="string" then . else empty end' "$f")
               [ -n "$cpath" ] || continue
-              case "$cpath" in /*|*..*) echo "::error::$f: $key path must be relative with no '..': $cpath"; fail=1; continue;; esac
-              [ -e "${cpath%/}" ] || { echo "::error::$f: $key -> $cpath does not exist"; fail=1; }
+              case "$cpath" in /*|*..*) echo "::error::$f: $component path must be relative with no '..': $cpath"; fail=1; continue;; esac
+              [ -e "${cpath%/}" ] || { echo "::error::$f: $component -> $cpath does not exist"; fail=1; }
             done
           done
           exit $fail
