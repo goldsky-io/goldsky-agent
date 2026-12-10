@@ -188,7 +188,7 @@ The Pub/Sub topic itself must exist in the GCP project before deploying the pipe
 
 ### Connection String Parser
 
-For PostgreSQL, use the helper script to parse connection strings:
+For PostgreSQL, split the connection string into the secret's fields. When this skill includes `scripts/parse-connection-string.sh` (some installs ship Markdown only), the helper does it for you:
 
 ```bash
 ./scripts/parse-connection-string.sh "postgresql://user:pass@host:5432/dbname"
