@@ -156,6 +156,14 @@ jobs:
           npx -y @anthropic-ai/claude-code plugin validate .claude-plugin/plugin.json --strict
           npx -y @anthropic-ai/claude-code plugin validate .claude-plugin/marketplace.json --strict
           npx -y @anthropic-ai/claude-code plugin validate skills/ --strict
+          npx -y @anthropic-ai/claude-code plugin validate plugins/goldsky --strict
+
+  claude-directory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: plugins/goldsky matches its sources and holds only files the directory accepts
+        run: python3 scripts/build-claude-plugin.py --check
 
   catalog-drift:
     runs-on: ubuntu-latest

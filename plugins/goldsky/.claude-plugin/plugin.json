@@ -1,0 +1,41 @@
+{
+  "name": "goldsky",
+  "displayName": "Goldsky",
+  "version": "1.8.6",
+  "description": "Index and stream onchain data for the questions finance teams actually ask: proof-of-reserves and circulating supply, stablecoin transfer and sanctions monitoring, deposit detection, cross-chain settlement tracking (CCTP), payment reconciliation, wallet balances and transaction history via Goldsky Feeds, tokenized assets and RWA holder registries via prebuilt datasets, and prediction-market data including Polymarket fills, positions and PnL. Real-time pipelines, hosted subgraphs, and managed RPC across 150+ chains, plus Feeds: ready-made REST APIs for wallets, tokens, Polymarket and blocks.",
+  "author": {
+    "name": "Goldsky"
+  },
+  "repository": "https://github.com/goldsky-io/goldsky-agent",
+  "homepage": "https://goldsky.com",
+  "icon": "./assets/logo.png",
+  "documentationUrl": "https://docs.goldsky.com",
+  "supportUrl": "https://docs.goldsky.com/getting-support",
+  "privacyPolicyUrl": "https://goldsky.com/privacy",
+  "termsOfServiceUrl": "https://goldsky.com/terms/terms-and-conditions",
+  "license": "MIT",
+  "keywords": [
+    "goldsky",
+    "blockchain",
+    "onchain-data",
+    "indexing",
+    "pipelines",
+    "subgraphs",
+    "rpc",
+    "boost",
+    "feeds",
+    "proof-of-reserves",
+    "stablecoins",
+    "compliance",
+    "aml",
+    "prediction-markets",
+    "polymarket",
+    "tokenized-assets",
+    "rwa",
+    "wallets",
+    "payments",
+    "defi",
+    "web3",
+    "data"
+  ]
+}

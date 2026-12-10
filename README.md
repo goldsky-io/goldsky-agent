@@ -39,6 +39,8 @@ Works with 30+ AI agents including Claude Code, Cursor, OpenCode, and Codex.
 /plugin install goldsky@goldsky-agent
 ```
 
+This installs `plugins/goldsky`, the copy listed in Anthropic's plugin directory. It holds the skills, the `goldsky` agent, `/get-started` and the docs MCP server, but no scripts or hooks, so it asks you to install the Goldsky CLI from the [installation guide](https://docs.goldsky.com/installation) instead of running the bundled installer. Load the repository root with `--plugin-dir` (below) for the bundled installer and the optional hooks.
+
 <details>
 <summary>Other installation methods</summary>
 
@@ -138,6 +140,8 @@ goldsky-agent/
 │   ├── optional/              # Opt-in Claude Code and Cursor configs
 │   └── scripts/               # Validation, secret checking
 ├── tools/               # Dev tooling: npm package, skill metadata validator
+├── plugins/goldsky/     # Claude directory plugin, built from the folders above (don't edit)
+├── claude-directory/    # Files that replace or add to the build in plugins/goldsky
 ├── .claude-plugin/      # Claude Code plugin manifest + self-hosted marketplace
 └── .cursor-plugin/      # Cursor plugin manifest + logo
 ```
@@ -241,6 +245,8 @@ prerequisites, and unrecognized secret-list output skip the checks. These hooks
 are best-effort assistance, not an enforcement boundary. Cursor's post-shell
 hook has no documented way to add agent context; its reminder may only appear
 in hook diagnostics. See [PRIVACY.md](./PRIVACY.md) for network and data flows.
+The hooks are not part of the Claude Code marketplace plugin (`plugins/goldsky`);
+enable them from a checkout of this repository as below.
 
 ### Enable for one Claude Code session
 
@@ -294,8 +300,18 @@ npm --prefix tools test
 it is not a runtime hook and remains mandatory in CI.
 
 Dev tooling lives in `tools/`, not the repository root. The root is the
-plugin root, and Claude Code installs npm dependencies at plugin install when
-the root holds a `package.json` and a lockfile.
+plugin root for Cursor, Gemini, Grok and local `--plugin-dir` installs, and
+Claude Code installs npm dependencies at plugin install when the root holds a
+`package.json` and a lockfile.
+
+`plugins/goldsky/` is the Claude plugin that Anthropic's directory and
+`.claude-plugin/marketplace.json` install. Don't edit it by hand:
+`npm --prefix tools run build:claude` rebuilds it from `skills/`, `agents/`,
+`commands/` and the overrides in `claude-directory/`, and
+`npm --prefix tools run bump` runs that build. From organizations that aren't
+Verified, the directory accepts only Markdown, text, JSON, YAML and images, so
+the build drops each skill's `scripts/` and `evals/` and refuses install
+commands and environment credentials. CI fails when the folder is stale.
 
 Tests use a stub CLI and temporary files; they do not deploy resources or use
 Goldsky credentials. Real-host installation and authentication smoke tests are

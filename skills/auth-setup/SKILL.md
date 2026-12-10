@@ -9,7 +9,7 @@ Set up the Goldsky CLI, authenticate your account, and configure projects for yo
 
 ## Prerequisites
 
-- [ ] macOS, Linux, or Windows with WSL (see Step 1 for binary compatibility)
+- [ ] macOS, Linux, or Windows with WSL (see [Install the Goldsky CLI](references/install.md) for binary compatibility)
 - [ ] Internet connection
 - [ ] A Goldsky account. Creating one happens in the browser during Step 3. Do not send the user to sign up as a separate step. New users can also sign up at https://app.goldsky.com/signup.
 
@@ -19,15 +19,7 @@ Set up the Goldsky CLI, authenticate your account, and configure projects for yo
 
 ### Step 1: Install and verify the CLI
 
-Install missing tools yourself. Do not ask the user to install binaries or enter a sudo password. You run login in Step 3. The user only approves it in the browser.
-
-On macOS and Linux (including WSL), run the bundled [installer](scripts/install.sh) from this skill's directory. Resolve that path yourself. Do not ask the user where it is.
-
-```bash
-bash scripts/install.sh
-```
-
-The default installs Goldsky, Compose, and Turbo. Pass `cli` when only the base CLI is needed. For a Compose-only or Turbo-only task, pass `compose` or `turbo`; both include the base Goldsky CLI. The script installs `@goldskycom/cli@^13.17.0` (the newest 13.x, at least 13.17.0) with `npm install --global --prefix "$HOME/.local"` (no sudo, no `@latest`), then runs `goldsky compose install` and `goldsky turbo install` for the requested extensions. If `goldsky turbo install` is not a command, it exits 1. It does not download or execute a remote shell script. Missing npm is a failure. It requires each requested command's version check to succeed. No login is needed.
+You run login in Step 3. The user only approves it in the browser.
 
 **Every new shell/tool call must restore PATH**, including authentication and project commands below. An export in a previous tool call does not persist:
 
@@ -38,13 +30,7 @@ goldsky compose --version
 goldsky turbo --version
 ```
 
-Check only the components requested. Do not trigger Turbo's interactive auto-installer when its binary is absent. Do not report setup complete if the installer or a required version check fails.
-
-**Platform limits:** `goldsky turbo install` enforces the published Turbo binary limits. Do not curl a fallback and do not ask for sudo if it fails. The current Linux Turbo binary requires x64 and glibc 2.39+ (for example Ubuntu 24.04). The current Turbo Mac binary is Apple Silicon-only. Goldsky and Compose publish macOS Intel/Apple Silicon and Linux x64/ARM64 binaries, so `compose` can still be installed when Turbo cannot. Report the CLI's error. A Turbo failure is not a successful full install.
-
-**Windows:** the complete toolset currently runs inside WSL, not native PowerShell or Git Bash: Compose has no published Windows binary. Use an existing x64 Ubuntu 24.04+ WSL distribution for all three tools. See [Windows setup](references/windows.md) for PowerShell invocation and prerequisites. Keep installation, subsequent CLI commands, project files, and `goldsky login` in the same WSL environment. Run login yourself there. Installing/enabling WSL itself may require administrator access and a reboot; do not claim that prerequisite can always be automated without intervention.
-
-Prerequisites inside the selected environment: Bash, npm, CA certificates, standard Unix utilities, internet access, and a writable home directory. If an environment lacks these, report the missing prerequisite instead of claiming installation succeeded. Do not install curl in order to pipe a remote installer.
+Check only the components requested. Do not trigger Turbo's interactive auto-installer when its binary is absent. When a requested component is missing, or the CLI is older than 13.17.0, install it as [Install the Goldsky CLI](references/install.md) describes, then run these checks again. Do not report setup complete if the installation or a required version check fails.
 
 ### Step 2: Check Authentication Status
 
@@ -178,8 +164,8 @@ goldsky login
 
 | Issue             | Action                                                 |
 | ----------------- | ------------------------------------------------------ |
-| Installer asks for confirmation or sudo | Use the bundled installer. It installs into `$HOME/.local` with npm and does not use sudo. Do not retry with sudo or a remote shell script |
-| `turbo` or `compose` is missing or cannot run | Re-run the bundled installer for that component. If `goldsky turbo install` is not a command, stop. Do not curl an installer |
+| Install asks for confirmation or sudo | Follow [Install the Goldsky CLI](references/install.md). Do not retry with sudo or a remote shell script |
+| `turbo` or `compose` is missing or cannot run | Install that component as [Install the Goldsky CLI](references/install.md) describes. Do not curl an installer |
 | Not logged in     | Start `goldsky login` in the background, show the user the URL, poll `goldsky project list`. If it cannot complete, see Step 3 |
 | Invalid token     | Run `goldsky login` again. Do not ask for a token      |
 | Permission denied | User needs role upgrade from project Owner/Admin       |

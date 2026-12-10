@@ -122,14 +122,14 @@ Always use `-p`. Always include it in every `inspect` command you suggest.
 
 ### Log Analysis Script
 
-Use the helper script to quickly analyze pipeline logs:
+When this skill includes `scripts/analyze-logs.sh` (some installs ship Markdown only), use it to quickly analyze pipeline logs:
 
 ```bash
 ./scripts/analyze-logs.sh <pipeline-name>
 ./scripts/analyze-logs.sh <pipeline-name> --tail 100
 ```
 
-The script checks for common error patterns and reports findings with recommendations.
+The script checks for common error patterns and reports findings with recommendations. Without it, read `goldsky turbo logs <pipeline-name> --tail 100` and match the lines against `data/error-patterns.json`.
 
 ## Common Error Patterns
 

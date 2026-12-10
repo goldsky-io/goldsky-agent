@@ -2,7 +2,8 @@
 # Bump the plugin version and sync it across every host manifest.
 # Run this whenever you change anything under skills/ — CI enforces it on PRs,
 # because Claude Code / Cursor plugin users only receive updates when the
-# plugin `version` changes. Then commit the four modified manifest files.
+# plugin `version` changes. It also rebuilds plugins/goldsky, the Claude directory
+# copy. Then commit the four modified manifest files and plugins/goldsky/.
 #
 # NOTE: bumping delivers updates automatically on Claude Code (the directory pins a
 # commit SHA and advances it from main). Cursor does NOT auto-update — every release
@@ -32,5 +33,7 @@ for f in .claude-plugin/plugin.json .cursor-plugin/plugin.json .claude-plugin/ma
   rm -f "$f.bak"
 done
 
+python3 scripts/build-claude-plugin.py
+
 echo "Bumped $current -> $new ($level) across all manifests. Commit:"
-echo "  .claude-plugin/plugin.json .cursor-plugin/plugin.json .claude-plugin/marketplace.json gemini-extension.json"
+echo "  .claude-plugin/plugin.json .cursor-plugin/plugin.json .claude-plugin/marketplace.json gemini-extension.json plugins/goldsky/"
