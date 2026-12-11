@@ -37,6 +37,7 @@ MAX_TEXT_BYTES = 256 * 1024
 MAX_FILES = 512
 BANNED = [
     (re.compile(r"\|\s*(?:ba|z)?sh\b"), "pipes into a shell"),
+    (re.compile(r"\b(?:curl|wget)\s+-[^|`]*\|\s*\w"), "pipes a download into a program"),
     (re.compile(r"\b(?:npx|bunx|uvx|pipx)\s"), "runs a package launcher"),
     (re.compile(r"\b(?:npm|pnpm|yarn|bun)\s+(?:i|install|add)\b|\bpip3?\s+install\b|\bbrew\s+install\b"),
      "installs a package"),
