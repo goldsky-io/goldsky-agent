@@ -21,7 +21,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "plugins" / "goldsky"
 OVERLAY = ROOT / "claude-directory"
-SOURCES = ["skills", "agents", "commands", "LICENSE", "assets/logo.png"]
+SOURCES = ["skills", "agents", "commands", "LICENSE"]
+ICON = ".claude-plugin/icon.png"
 SKIP_DIRS = {"scripts", "evals"}
 # Runs scripts/install.ps1; the overlay's install.md covers Windows instead.
 SKIP_FILES = {"skills/auth-setup/references/windows.md"}
@@ -64,7 +65,9 @@ def build(stage: Path) -> None:
         copy_tree(path, path.relative_to(OVERLAY), stage)
 
     manifest = json.loads((ROOT / ".claude-plugin/plugin.json").read_text())
+    manifest["icon"] = f"./{ICON}"
     (stage / ".claude-plugin").mkdir()
+    shutil.copyfile(ROOT / "assets/logo.png", stage / ICON)
     (stage / ".claude-plugin/plugin.json").write_text(
         json.dumps({k: manifest[k] for k in MANIFEST_FIELDS if k in manifest}, indent=2) + "\n")
     mcp = json.loads((ROOT / "mcp.json").read_text())
