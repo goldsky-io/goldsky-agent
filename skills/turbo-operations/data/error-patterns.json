@@ -275,18 +275,18 @@
     },
     {
       "id": "job_already_exists",
-      "pattern": "pipeline.*already exists|cannot update.*job",
+      "pattern": "pipeline.*already exists|already exists for pipeline|already completed with status|cannot update.*job",
       "category": "configuration",
       "severity": "error",
-      "description": "Cannot redeploy a job-mode pipeline without deleting first",
+      "description": "An earlier run of a job-mode pipeline is still there, or the pipeline is switching between job and streaming mode",
       "causes": [
         "Job-mode pipelines cannot be updated in place",
-        "Previous job run hasn't been cleaned up yet"
+        "Previous job run hasn't been cleaned up yet",
+        "A pipeline with the same name exists in the other mode (job or streaming)"
       ],
       "solutions": [
-        "Delete the existing job: goldsky turbo delete <name>",
-        "Then redeploy: goldsky turbo apply <file.yaml>",
-        "Wait for auto-cleanup (~1 hour after job completion)"
+        "If the job failed, fix the cause and continue from its last checkpoint: goldsky turbo apply <file.yaml> --reapply-on-job-conflict",
+        "To start from the beginning or switch modes, delete it first: goldsky turbo delete <name>, then goldsky turbo apply <file.yaml>. This clears checkpoints and can send duplicate data to sinks that don't upsert"
       ],
       "relatedSkill": "/turbo-operations"
     }
