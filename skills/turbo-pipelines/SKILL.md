@@ -116,7 +116,7 @@ For full sink field specifications, see [Sinks](https://docs.goldsky.com/turbo-p
 | Webhook notifications on events      | Streaming   | Needs to react as events happen                |
 | Load test with historical data       | Job         | Process and inspect, then discard              |
 
-**Job mode rules:** Runs to completion, auto-deletes ~1hr after finishing. Must delete before redeploying. Cannot pause/resume/restart.
+**Job mode rules:** Runs to completion, auto-deletes ~1hr after finishing. Pause and resume work; `restart` doesn't. Apply a failed job again to continue from its last checkpoint. Delete a job only to start from the beginning or switch modes, because that clears its checkpoints. See `/turbo-operations`.
 
 ### Pipeline Splitting
 

@@ -102,14 +102,14 @@ If the fix involves CLI commands (restart, update secrets, redeploy), offer to e
 Common fixes:
 - **Restart:** `goldsky turbo restart <name>` (or `--clear-state` for a fresh start)
 - **Update secret:** Use `goldsky secret update <name> --value "$(cat /secure/path/secret.json)"` to rotate the existing secret in place; see [Rotating Credentials](../secrets/SKILL.md#rotating-credentials) for the JSON format and credential handling. Do not delete and recreate an in-use secret. Unlike `create`, `update` does not prompt for a value. Never echo credentials back into the conversation.
-- **Redeploy:** `goldsky turbo delete <name>` then `goldsky turbo apply <file.yaml>`
+- **Redeploy:** `goldsky turbo apply <file.yaml>`. Keeps checkpoints. Run `goldsky turbo delete <name>` first only if the user wants to start from the beginning.
 - **Resume:** `goldsky turbo resume <name>` (for paused pipelines)
 
 ## Important Rules
 
 - Never guess at the problem. Always check logs and status first.
 - If you're unsure, say so and suggest what additional information would help.
-- For job-mode pipelines: remember they cannot be paused, resumed, or restarted — only deleted and redeployed.
+- For job-mode pipelines: `restart` is not supported. If the job is still running, pause it, then resume it. If it failed, fix the cause and apply it again without deleting it. Both continue from the last checkpoint. Deleting a job clears its checkpoints, so it starts from the beginning and can send duplicate data. See [Job-Mode Pipeline Lifecycle](../turbo-operations/SKILL.md#job-mode-pipeline-lifecycle).
 - Always ask before running destructive commands (delete, restart --clear-state).
 - If the issue is beyond what the CLI can diagnose, suggest contacting Goldsky support with the specific error messages.
 

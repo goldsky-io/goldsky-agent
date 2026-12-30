@@ -22,12 +22,12 @@ Lifecycle commands, monitoring, and error reference for running Turbo pipelines.
 
 | Operation     | Streaming Pipeline            | Job-Mode Pipeline (`job: true`)             |
 | ------------- | ----------------------------- | ------------------------------------------- |
-| **List**      | Shows as `running`/`paused`   | Shows as `running`/`completed`              |
-| **Pause**     | Supported                     | Not supported                               |
-| **Resume**    | Supported                     | Not supported                               |
-| **Restart**   | Supported                     | Not supported — use delete + apply          |
-| **Delete**    | Supported                     | Supported (auto-cleanup ~1hr after done)    |
-| **Apply**     | Updates in place              | Must delete first, then re-apply            |
+| **List**      | Shows as `running`/`paused`   | Shows as `running`/`paused`/`completed`     |
+| **Pause**     | Supported                     | Supported                                   |
+| **Resume**    | Supported                     | Supported — resume within 24 hours          |
+| **Restart**   | Supported                     | Not supported — pause, then resume          |
+| **Delete**    | Supported, clears checkpoints | Supported, clears checkpoints               |
+| **Apply**     | Updates in place              | Re-runs a failed job from its last checkpoint |
 
 ### Job-Mode Pipeline Lifecycle
 
@@ -36,9 +36,28 @@ Job-mode pipelines (`job: true`) are one-time batch processes:
 1. **Start** — process data from `start_at` to `end_block`
 2. **Run** — process the bounded data range
 3. **Complete** — automatically stop when range is processed
-4. **Auto-cleanup** — ~1 hour after completion, automatically removed
+4. **Auto-cleanup** — ~1 hour after it completes or fails, automatically removed. Its checkpoints are kept.
 
-Cannot pause, resume, or restart. Must delete before redeploying.
+**Restart a running job** (for example, to load a changed secret). `goldsky turbo restart` is not supported for jobs. Pause the job, then resume it. It continues from its last checkpoint:
+
+```bash
+goldsky turbo pause <pipeline-name>
+goldsky turbo resume <pipeline-name>
+```
+
+Resume within 24 hours. After that, the resume can fail if Turbo was updated in the meantime. If it fails, tell the user to contact support@goldsky.com, and don't delete the job.
+
+**Re-run a failed job.** Fix the cause, then apply it again without deleting it. It continues from its last checkpoint:
+
+```bash
+goldsky turbo apply <file.yaml> --reapply-on-job-conflict
+```
+
+Without the flag, the CLI asks for confirmation, and fails if there is no terminal. After auto-cleanup the flag is not needed, but the job still continues from its last checkpoint.
+
+**Run a job again from the beginning.** Run `goldsky turbo delete <pipeline-name>` first, even if the job is no longer listed, then apply it. Without the delete, a job that finished successfully can write no rows. Warn the user first: sinks that don't upsert, such as S3 and webhooks, receive duplicate data.
+
+Switching a pipeline between job and streaming mode also needs a delete first.
 
 ## Lifecycle Commands
 
@@ -177,9 +196,9 @@ The script checks for common error patterns and reports findings with recommenda
 | SQL error                | Bad transform syntax   | Validate YAML first                             |
 | Pipeline not found       | Name mismatch          | Run `goldsky turbo list` to check names         |
 | Permission denied        | Role insufficient      | Verify Editor or Admin role in the project      |
-| `pipeline already exists`| Job-mode stale         | Delete first, then re-apply                     |
-| Cannot pause/resume job  | Job-mode limitation    | Job pipelines don't support pause/resume        |
-| Cannot restart job       | Job-mode limitation    | Delete + re-apply instead                       |
+| `already completed with status` | Earlier job run still listed | Re-apply with `--reapply-on-job-conflict` to continue; delete first to start over |
+| `already exists for pipeline` | Switching job/streaming mode | Delete first, then re-apply. Clears checkpoints |
+| Cannot restart job       | Job-mode limitation    | Pause, then resume. Don't delete a running job  |
 | Can't connect to inspect | Pipeline not running   | Check status with `goldsky turbo list`          |
 | Logs are empty           | Pipeline just started  | Wait for data or check `start_at`               |
 | TUI disconnects          | Pipeline interrupted   | Auto-reconnects within 30 min; check status     |

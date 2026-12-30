@@ -203,7 +203,7 @@ Present a summary:
 - Always show the user the complete YAML before deploying.
 - For job-mode pipelines, remind the user they auto-cleanup ~1hr after completion.
 - Use `blackhole` sink for testing pipelines without writing to a real destination.
-- If the user wants to modify an existing pipeline, check if it's streaming (update in place) or job-mode (must delete first).
+- If the user wants to modify an existing pipeline, check if it's streaming (update in place) or job-mode. A failed job can be fixed and applied again without deleting it, and continues from its last checkpoint. Changing a job that is still running needs a delete first, which clears its checkpoints, so warn the user that it starts from the beginning. See `/turbo-operations`.
 - Never emit a dataset source without an explicit start position. Never default to `start_at: earliest` — ask (from now / from a specific point in history / full history), and when the answer is full history, warn that it replays the entire chain history before live data and check the sink has room for it.
 - Never recommend a free-tier database (512 MB) as the sink for a multi-month or full-history backfill.
 - Always include `version: 1.0.0` on dataset sources.
